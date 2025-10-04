@@ -1,42 +1,62 @@
-import React, { useState, createContext, useContext } from 'react';
+import React, { useState, createContext, useContext, useEffect } from 'react';
+import { useAccount, useDisconnect, useEnsName } from 'wagmi';
+import { useConnectModal } from '@rainbow-me/rainbowkit';
+
 type WalletContextType = {
   isConnected: boolean;
-  address: string | null;
+  address: string | undefined;
+  ensName: string | undefined;
   isAdmin: boolean;
-  connectWallet: () => void;
+  openConnectModal: () => void;
   disconnectWallet: () => void;
 };
+
 const WalletContext = createContext<WalletContextType | undefined>(undefined);
+
 export function WalletProvider({
   children
 }: {
   children: React.ReactNode;
 }) {
-  const [isConnected, setIsConnected] = useState(false);
-  const [address, setAddress] = useState<string | null>(null);
+  const { address, isConnected } = useAccount();
+  const { disconnect } = useDisconnect();
+  const { data: ensName } = useEnsName({ address });
+  const { openConnectModal } = useConnectModal();
+  
+  // For demo purposes, we'll make the first connected wallet an admin
+  // In a real application, this would be handled by your backend
   const [isAdmin, setIsAdmin] = useState(false);
-  const connectWallet = () => {
-    // Mock wallet connection
-    setIsConnected(true);
-    setAddress('0x1234...5678');
-    // Check if admin (would be verified through proper authentication)
-    setIsAdmin(Math.random() > 0.8); // 20% chance of being admin for demo
-  };
+
+  useEffect(() => {
+    if (isConnected && address) {
+      // Simple demo: first wallet is admin
+      // In production, this should be verified through backend authentication
+      setIsAdmin(true);
+    } else {
+      setIsAdmin(false);
+    }
+  }, [isConnected, address]);
+
   const disconnectWallet = () => {
-    setIsConnected(false);
-    setAddress(null);
-    setIsAdmin(false);
+    disconnect();
   };
-  return <WalletContext.Provider value={{
-    isConnected,
-    address,
-    isAdmin,
-    connectWallet,
-    disconnectWallet
-  }}>
+
+  return (
+    <WalletContext.Provider
+      value={{
+        isConnected,
+        address,
+        ensName,
+        isAdmin,
+        openConnectModal: openConnectModal || (() => {}),
+        disconnectWallet,
+      }}
+    >
       {children}
-    </WalletContext.Provider>;
+    </WalletContext.Provider>
+  );
 }
+
 export const useWallet = () => {
   const context = useContext(WalletContext);
   if (context === undefined) {

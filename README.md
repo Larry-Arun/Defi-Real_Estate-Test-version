@@ -25,12 +25,22 @@ A decentralized real estate platform built with React, Vite, and Web3 technologi
    npm install
    ```
 
-3. Start the development server:
+3. Set up WalletConnect Project ID:
+   - Go to [WalletConnect Cloud](https://cloud.walletconnect.com/)
+   - Sign up for a free account
+   - Create a new project
+   - Copy the Project ID
+   - Create a `.env` file in the project root with:
+     ```
+     VITE_WALLET_CONNECT_PROJECT_ID=your-project-id-here
+     ```
+
+4. Start the development server:
    ```bash
    npm run dev
    ```
 
-4. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+5. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 ## Available Scripts
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Loader2 } from 'lucide-react';
 
 type ButtonProps = {
   children: React.ReactNode;
@@ -8,6 +9,7 @@ type ButtonProps = {
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
   disabled?: boolean;
+  loading?: boolean;
   type?: 'button' | 'submit' | 'reset';
   icon?: React.ReactNode;
   className?: string; // ✅ Add support
@@ -20,6 +22,7 @@ export function Button({
   size = 'md',
   fullWidth = false,
   disabled = false,
+  loading = false,
   type = 'button',
   icon,
   className = '', // ✅ Add default value
@@ -37,15 +40,15 @@ export function Button({
     lg: 'px-6 py-3 text-base',
   };
   const widthStyle = fullWidth ? 'w-full' : '';
-  const disabledStyle = disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer';
+  const disabledStyle = (disabled || loading) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer';
 
   return (
     <motion.button
       type={type}
       onClick={onClick}
-      disabled={disabled}
-      whileTap={{ scale: disabled ? 1 : 0.97 }}
-      whileHover={{ scale: disabled ? 1 : 1.03 }}
+      disabled={disabled || loading}
+      whileTap={{ scale: (disabled || loading) ? 1 : 0.97 }}
+      whileHover={{ scale: (disabled || loading) ? 1 : 1.03 }}
       className={`
         ${baseStyles}
         ${variantStyles[variant]}
@@ -55,8 +58,21 @@ export function Button({
         ${className}  // ✅ Append user-defined className
       `}
     >
-      {icon && <span className="mr-2">{icon}</span>}
-      {children}
+      {icon && !loading && <span className="mr-2">{icon}</span>}
+      {loading && (
+        <motion.span
+          animate={{ rotate: 360 }}
+          transition={{
+            repeat: Infinity,
+            duration: 1,
+            ease: "linear"
+          }}
+          className="mr-2"
+        >
+          <Loader2 size={16} />
+        </motion.span>
+      )}
+      {!loading && children}
     </motion.button>
   );
 }

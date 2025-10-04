@@ -10,15 +10,13 @@ import {
 } from 'lucide-react';
 
 import { useWallet } from '../../context/WalletContext';
-import { WalletConnectModal } from '../modals/WalletConnectModal';
 import { Button } from '../ui/Button';
 import { Logo } from '../ui/Logo';
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { isConnected, address, isAdmin, disconnectWallet } = useWallet();
+  const { isConnected, address, ensName, isAdmin, openConnectModal, disconnectWallet } = useWallet();
   const { pathname } = useLocation();
 
   const navLinks = [
@@ -41,6 +39,9 @@ export function Navbar() {
       icon: <LayoutDashboardIcon size={16} />
     });
   }
+
+  // Display ENS name if available, otherwise display shortened address
+  const displayAddress = ensName || (address ? `${address.substring(0, 6)}...${address.substring(address.length - 4)}` : '');
 
   return (
     <>
@@ -76,15 +77,14 @@ export function Navbar() {
                 {isConnected ? (
                   <div className="flex items-center">
                     <span className="bg-gray-700 rounded-full px-3 py-1 text-sm text-gray-300 mr-3">
-                      {address?.substring(0, 6)}...
-                      {address?.substring(address.length - 4)}
+                      {displayAddress}
                     </span>
                     <Button onClick={disconnectWallet} variant="secondary">
                       Disconnect
                     </Button>
                   </div>
                 ) : (
-                  <Button onClick={() => setIsModalOpen(true)}>
+                  <Button onClick={openConnectModal}>
                     Connect Wallet
                   </Button>
                 )}
@@ -131,8 +131,7 @@ export function Navbar() {
               {isConnected ? (
                 <div className="px-3 py-2">
                   <span className="block text-gray-300 text-sm mb-2">
-                    {address?.substring(0, 6)}...
-                    {address?.substring(address.length - 4)}
+                    {displayAddress}
                   </span>
                   <Button onClick={disconnectWallet} variant="secondary" fullWidth>
                     Disconnect
@@ -142,7 +141,7 @@ export function Navbar() {
                 <div className="px-3 py-2">
                   <Button
                     onClick={() => {
-                      setIsModalOpen(true);
+                      openConnectModal();
                       setIsMenuOpen(false);
                     }}
                     fullWidth
@@ -155,8 +154,6 @@ export function Navbar() {
           </motion.div>
         )}
       </nav>
-
-      <WalletConnectModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </>
   );
 }
